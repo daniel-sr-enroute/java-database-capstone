@@ -30,19 +30,19 @@ public class TokenService {
         this.patientRepository = patientRepository;
     }
 
-    public String generateToken(String identifier) {
+    public String generateToken(String email) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + 7L * 24 * 60 * 60 * 1000);
 
         return Jwts.builder()
-                .subject(identifier)
+                .subject(email)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(getSigningKey())
                 .compact();
     }
 
-    public String extractIdentifier(String token) {
+    public String extractEmail(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -51,24 +51,24 @@ public class TokenService {
                 .getSubject();
     }
 
-    public String extractEmail(String token) {
-        return extractIdentifier(token);
+    public String extractIdentifier(String token) {
+        return extractEmail(token);
     }
 
     public boolean validateToken(String token, String user) {
         try {
-            String identifier = extractIdentifier(token);
-            if (identifier == null || user == null) {
+            String email = extractEmail(token);
+            if (email == null || user == null) {
                 return false;
             }
 
             switch (user.toLowerCase()) {
                 case "admin":
-                    return adminRepository.findByUsername(identifier) != null;
+                    return adminRepository.findByUsername(email) != null;
                 case "doctor":
-                    return doctorRepository.findByEmail(identifier) != null;
+                    return doctorRepository.findByEmail(email) != null;
                 case "patient":
-                    return patientRepository.findByEmail(identifier) != null;
+                    return patientRepository.findByEmail(email) != null;
                 default:
                     return false;
             }
